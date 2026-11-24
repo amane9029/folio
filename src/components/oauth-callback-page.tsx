@@ -45,8 +45,9 @@ export function OAuthCallbackFullPage({
             accessToken: data.accessToken,
             mode,
             name:
-              currentUser.user.profile?.name ||
-              currentUser.user.metadata?.name ||
+              (currentUser.user as any).profile?.name ||
+              (currentUser.user as any).user_metadata?.name ||
+              (currentUser.user as any).metadata?.name ||
               currentUser.user.email?.split('@')[0] ||
               null,
           }),

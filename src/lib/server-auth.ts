@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@insforge/sdk';
+import { createClient } from '@supabase/supabase-js';
 import { insforgeAdmin } from '@/lib/insforge';
+import { wrapSupabase } from '@/lib/supabase';
 
 export type AppRole = 'admin' | 'user';
 
@@ -174,11 +175,27 @@ export async function createSessionResponse(token: string) {
 }
 
 export function createUserScopedClient(token: string) {
-  const client = createClient({
-    baseUrl: process.env.NEXT_PUBLIC_INSFORGE_URL!,
-    anonKey: process.env.NEXT_PUBLIC_INSFORGE_ANON_KEY!,
+  const supabaseUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    'https://hqmltfayhslrlqckrcxy.supabase.co';
+
+  const supabaseAnonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhxbWx0ZmF5aHNscmxxY2tyY3h5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0OTY4NTEsImV4cCI6MjExMTA3Mjg1MX0.U-K6ib6w5AR12XxVXHKjFOy5-45vL_7NH9bmK2XNkok';
+
+  const client = createClient(supabaseUrl, supabaseAnonKey, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
   });
 
-  client.setAccessToken(token);
-  return client;
+  return wrapSupabase(client);
 }

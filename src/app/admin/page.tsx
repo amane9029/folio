@@ -36,14 +36,15 @@ export default async function AdminPage() {
   const { data: profileData } = await createUserScopedClient(token).auth.getCurrentUser();
   const currentUser = profileData?.user;
   const email = currentUser?.email || '';
-  const profileName = typeof currentUser?.profile?.name === 'string' ? currentUser.profile.name : null;
-  const metadataName = typeof currentUser?.metadata?.name === 'string' ? currentUser.metadata.name : null;
-  const name = profileName || metadataName || email.split('@')[0] || 'Administrator';
+  const profileName = typeof (currentUser as any)?.profile?.name === 'string' ? (currentUser as any).profile.name : null;
+  const userMetadataName = typeof currentUser?.user_metadata?.name === 'string' ? currentUser.user_metadata.name : null;
+  const metadataName = typeof (currentUser as any)?.metadata?.name === 'string' ? (currentUser as any).metadata.name : null;
+  const name = profileName || userMetadataName || metadataName || email.split('@')[0] || 'Administrator';
   const initials = name
     .split(/[\s@._-]+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
+    .map((part: string) => part[0]?.toUpperCase())
     .join('') || 'A';
 
   const { data } = await insforgeAdmin.database

@@ -46,8 +46,8 @@ export async function POST(request: NextRequest) {
         if (uploadError) {
           console.error('Cover upload error:', uploadError);
         } else if (uploadData) {
-          coverKey = uploadData.key || path;
-          coverUrl = insforgeAdmin.storage.from('covers').getPublicUrl(coverKey);
+          coverKey = (uploadData as any).key || (uploadData as any).path || path;
+          coverUrl = coverKey ? insforgeAdmin.storage.from('covers').getPublicUrl(coverKey) : null;
         }
       } catch (storageErr) {
         console.error('Storage exception:', storageErr);

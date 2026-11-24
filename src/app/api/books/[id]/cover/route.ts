@@ -5,14 +5,14 @@ import { createUserScopedClient, getTokenFromRequest } from '@/lib/server-auth';
 function extractObjectKey(coverUrl: string) {
   try {
     const url = new URL(coverUrl);
-    const match = url.pathname.match(/\/objects\/(.+)$/);
+    const match = url.pathname.match(/\/(?:objects|covers)\/(.+)$/);
     if (!match) {
       return null;
     }
 
     return decodeURIComponent(match[1]);
   } catch {
-    const parts = coverUrl.split('/objects/');
+    const parts = coverUrl.split(/\/objects\/|\/covers\//);
     if (parts.length < 2) {
       return null;
     }

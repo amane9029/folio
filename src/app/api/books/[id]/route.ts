@@ -28,7 +28,7 @@ export async function DELETE(
     if (book.cover_url) {
       try {
         const objectUrl = new URL(book.cover_url);
-        const match = objectUrl.pathname.match(/\/objects\/(.+)$/);
+        const match = objectUrl.pathname.match(/\/(?:objects|covers)\/(.+)$/);
         if (match?.[1]) {
           const objectKey = decodeURIComponent(match[1]);
           await insforgeAdmin.storage.from('covers').remove(objectKey);
